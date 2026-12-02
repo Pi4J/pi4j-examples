@@ -1,119 +1,79 @@
-
-
 package com.pi4j.devices.bme280;
 
-
 import com.pi4j.Pi4J;
+import com.pi4j.context.Context;
 import com.pi4j.drivers.sensor.environment.bmx280.Bmx280Driver;
-import com.pi4j.drivers.sensor.environment.bmx280.Bmx280Driver.Measurement;
+import com.pi4j.examples.utils.commandhandler.DeviceCommandHandler;
+import com.pi4j.examples.utils.commandhandler.IntegerParameter;
+import com.pi4j.examples.utils.commandhandler.StringParameter;
 import com.pi4j.io.i2c.I2C;
-import com.pi4j.io.i2c.I2CConfig;
-import com.pi4j.util.Console;
 
 import java.text.DecimalFormat;
+import java.text.NumberFormat;
 
 /**
- * Example code to read the temperature, humidity and pressure from a BME280 sensor, on an Adafruit board via I2C and SPI.
- * <p>
- * This example can be executed without sudo with:
- * jbang Pi4JTempHumPressI2C.java
- * <p>
- * Based on:
- *
- * <ul>
- *  <li>https://github.com/Pi4J/pi4j-example-devices/blob/master/src/main/java/com/pi4j/devices/bmp280/README.md</li>
- *  <li>https://www.adafruit.com/product/2652</li>
- *  <li>https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts</li>
- * </ul>
- * <p>
- * I2C Wiring
- *
- * <ul>
- *  <li>Vin to 3.3V</li>
- *  <li>GND to GND</li>
- *  <li>SCK to I2C clock SCL (pin 5)</li>
- *  <li>SDI to I2C data SDA (pin 3)</li>
- *  <li>CS to 3.3v</li>
- * </ul>
- * <p>
- * Make sure I2C is enabled on the Raspberry Pi. Use `sudo raspi-config' > Interface Options > I2C.
- * <p>
- * Check that the sensor is detected on address 0x77 with ``.
- * <p>
- * $ i2cdetect -y 1
- *      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
- * 00:                         -- -- -- -- -- -- -- --
- * 10: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 20: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 30: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 40: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 50: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 60: -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
- * 70: -- -- -- -- -- -- -- 77
+ * Class to test and demonstrate the BME280 device.
  */
 public class BME280DeviceI2C {
-    private static final Console console = new Console(); // Pi4J Logger helper
 
-    private static final int I2C_BUS = 0x01;
-    private static final int I2C_ADDRESS = 0x77; // When connecting SDO to GND = 0x76
+    private static final int DEFAULT_BUS = 0x1;
+    private static final NumberFormat FORMAT = new DecimalFormat("0.###");
 
-    public static void main(String[] args) throws Exception {
+    /**
+     * Sample application using BME280 sensor chip.
+     */
+    static void main(String[] args) {
+        System.out.println("BME 280 I2C Example");
+        System.out.println();
 
-        var pi4j = Pi4J.newAutoContext();
-        int address = I2C_ADDRESS;
-        String helpString = " parms:  -a hex value address  -h help \n ";
-        for (int i = 0; i < args.length; i++) {
-            String o = args[i];
-            if (o.contentEquals("-a")) { // device address
-                String a = args[i + 1];
-                i++;
-                address = Integer.parseInt(a.substring(2), 16);
-            } else if (o.contentEquals("-h")) {
-                console.println(helpString);
-                System.exit(39);
-            } else {
-                console.println("  !!! Invalid Parm " + args);
-                console.println(helpString);
-                System.exit(42);
+        Context pi4j = Pi4J.newAutoContext();
+
+        DeviceCommandHandler<Bmx280Driver> commandHandler = new DeviceCommandHandler<>(settings ->
+            new Bmx280Driver(pi4j.create(I2C.newConfigBuilder()
+                .device((Integer) settings.get("address"))
+                .bus((Integer) settings.get("bus")))));
+
+        commandHandler.configuration(
+            "address",
+            "Set the BMx280 I2C Device Address",
+            new IntegerParameter(0, 127),
+            Bmx280Driver.ADDRESS_BME_280_PRIMARY);
+
+        commandHandler.configuration(
+            "bus",
+            "Set the BMx280 I2C Bus",
+            new IntegerParameter(0, 127),
+            DEFAULT_BUS);
+
+        commandHandler.parameterizedAction("mode", "operating Mode", new StringParameter("sleeping", "forced", "continuous"), (device, param) -> {
+            if (param.equals("sleeping")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.SLEEPING);
+            } else  if (param.equals("forced")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.FORCED);
+            }else {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.CONTINUOUS);
             }
-        }
-        // Initialize I2C
-        console.println("Initializing the sensor via I2C");
-         I2CConfig i2cConfig = I2C.newConfigBuilder(pi4j)
-            .id("BME280")
-            .bus(I2C_BUS)
-            .device(address)
-            .build();
+        });
 
-        // Read values 10 times
-        try (I2C i2c = pi4j.create(i2cConfig)) {
+        commandHandler.action("reset", "Reset the sensor", device -> {
+            device.reset();
+        });
 
-            Bmx280Driver bmx280Driver = new Bmx280Driver(i2c);
+        commandHandler.action("read", "Read measurements (default)", device -> {
+            Bmx280Driver.Measurement measurement = device.readMeasurement();
 
-            DecimalFormat df = new DecimalFormat("0.###");
+            System.out.println("Temperature °C: " + FORMAT.format(measurement.getTemperature()));
+            System.out.println("Temperature °F: " + FORMAT.format(measurement.getTemperature() * 1.8 + 32));
+            System.out.println("Pressure Pa: " + FORMAT.format(measurement.getPressure()));
+            System.out.println("Pressure mbar: " + FORMAT.format(measurement.getPressure() / 100));
+            System.out.println("Pressure InHg: " + FORMAT.format(measurement.getPressure() / 3386));
+            System.out.println("Humidity: " + FORMAT.format(measurement.getHumidity()) + " %");
+        });
 
-            for (int counter = 0; counter < 10; counter++) {
-                console.println("**************************************");
-                console.println("Reading values, loop " + (counter + 1));
+        commandHandler.setDefault("read");
+        commandHandler.process(args);
 
-                Measurement measurement = bmx280Driver.readMeasurement();
-
-                console.println("Temperature: " + df.format(measurement.getTemperature()) + " °C");
-                console.println("Temperature: " + df.format(measurement.getTemperature() * 1.8 + 32) + " °F ");
-
-                console.println("Pressure: " + df.format(measurement.getPressure()) + " Pa");
-                // 1 Pa = 0.00001 bar or 1 bar = 100,000 Pa
-                console.println("Pressure: " + df.format(measurement.getPressure() / 100_000) + " bar");
-                // 1 Pa = 0.0000098692316931 atmosphere (standard) and 1 atm = 101.325 kPa
-                console.println("Pressure: " + df.format(measurement.getPressure() / 101_325) + " atm");
-
-                console.println("Humidity: " + df.format(measurement.getHumidity()) + " %");
-            }
-        }
-
+        // Shutdown Pi4J
         pi4j.shutdown();
-
-        console.println("**************************************");
-        console.println("Finished");
     }
 }
