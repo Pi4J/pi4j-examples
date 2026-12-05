@@ -5,8 +5,8 @@ import com.pi4j.context.Context;
 import com.pi4j.drivers.sensor.environment.bmx280.Bmx280Driver;
 import com.pi4j.examples.utils.commandhandler.DeviceCommandHandler;
 import com.pi4j.examples.utils.commandhandler.IntegerParameter;
+import com.pi4j.examples.utils.commandhandler.StringParameter;
 import com.pi4j.io.spi.Spi;
-import com.pi4j.io.spi.SpiBus;
 import com.pi4j.io.spi.SpiMode;
 
 import java.text.DecimalFormat;
@@ -27,7 +27,7 @@ public class BMP280SpiExample {
      * @throws java.lang.Exception if any.
      */
     static void main(String[] args) throws Exception {
-        System.out.println("BMP 280 I2C Example");
+        System.out.println("BMP 280 SPI Example");
         System.out.println();
 
         Context pi4j = Pi4J.newAutoContext();
@@ -40,7 +40,7 @@ public class BMP280SpiExample {
                 .baud(Spi.DEFAULT_BAUD)    // Max 10MHz
                 .mode(SpiMode.MODE_0)
                 .bus((Integer) settings.get("bus"))
-                .channel((Integer) settings.get("chipdelect")))));
+                .channel((Integer) settings.get("chipselect")))));
 
         commandHandler.configuration(
             "chipselect",
@@ -56,6 +56,16 @@ public class BMP280SpiExample {
 
         commandHandler.action("reset", "Reset the sensor", device -> {
             device.reset();
+        });
+
+        commandHandler.parameterizedAction("mode", "operating Mode", new StringParameter("sleeping", "forced", "continuous"), (device, param) -> {
+            if (param.equals("sleeping")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.SLEEPING);
+            } else  if (param.equals("forced")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.FORCED);
+            }else {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.CONTINUOUS);
+            }
         });
 
         commandHandler.action("read", "Read measurements (default)", device -> {
@@ -75,22 +85,5 @@ public class BMP280SpiExample {
         pi4j.shutdown();
     }
 
-    /**
-     * Use the state from the Sensor config object and the state pi4j to create
-     * a BMP280 device instance
-     */
-    private static Spi createSPIDevice(Context pi4j, SpiBus spiBus, int channel) {
-        var spiConfig = Spi.newConfigBuilder(pi4j)
-            .id("SPI" + spiBus + "_BMP280")
-            .name("D/A converter")
-            .bus(spiBus)
-            .channel(channel)
-            //1 20 19 18 17 16 15 14 13 12 11 10  9  8  7  6  5  4  3  2  1  0
-            //b  b  b  b  b  b  R  T  n  n  n  n  W  A u2 u1 u0 p2 p1 p0  m  m
-            // .flags(0b0000000000000000100000L)  // MODE0, ux GPIO not used for chip select
-            .baud(Spi.DEFAULT_BAUD)    // Max 10MHz
-            .mode(SpiMode.MODE_0)
-            .build();
-        return pi4j.create(spiConfig);
-    }
+
 }

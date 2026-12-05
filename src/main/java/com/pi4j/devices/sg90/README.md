@@ -41,6 +41,10 @@ cd target/distribution
 ./runSg90.sh args  
 -c channel (application default is 2) set the channel, depending on config.txt 1 2 3 4  
 **-**  when starting this program, it will continue to run and the following commands are possible  
+
+
+## NOTE  These programs can operate waiting for user input. This form of operation requires you include the parameter -   .
+
       
 | Command           | options             | Note                                 |
 |-------------------|---------------------|--------------------------------------|

@@ -13,53 +13,58 @@ The SPI example assumes SPI bus 0, ChipSelect 0.
 
 The I2C connection functions as written in the Phillips spec.
 
-
 I2C
 1. ./mvnw clean package
 2. cd target/distribution
 3. sudo ./runBMP280I2C.sh
    Args    
-       -bus  
-       -address  
-       -       application will start and wait for input   
+       -bus   
+       -address   
+      **-**  when starting this program, it will continue to run and the following commands are possible
+
+## NOTE  These programs can operate waiting for user input. This form of operation requires you include the parameter -   .
+
 
    sudo ./runBMP280I2C.sh -bus 1 -address 0x77   -              ( or -address 119)
- 
-Commands
-| Input   |                               |
-|---------|-------------------------------|
-| read    | read sensor and print results |
-| help    | display help text              |
-| exit    | program exit                  |
-| reset   | reset chip                    |
 
 
-The SPI connection per the Datasheet supports MODE0 or MODE3.
+| Command | options                    | Note                          |
+|---------|----------------------------|-------------------------------|
+| read    |                            | read sensor and print results |
+| help    |                            | display help text             |
+| exit    |                            | program exit                  |
+| reset   |                            | reset chip                    |
+| mode    | sleeping forced continuous |                               |
 
-SPI 
+
+SPI   
+The SPI connection per the Datasheet supports MODE0 or MODE3.  
+
 1. ./mvnw clean package
 2. cd target/distribution
 3. sudo ./runBMP280SPI.sh  args
 
-  Args 
-    -chipselect 
-    -bus    0..6
-    -       application will start and wait for input
+  Args   
+    -chipselect   
+    -bus    0..6  
+   **-**  when starting this program, it will continue to run and the following commands are possible  
 
 
-sudo ./runBMP280SPI.sh -bus 0 -chipselect 0   -              ( or -address 119)
+## NOTE  These programs can operate waiting for user input. This form of operation requires you include the parameter -   .
 
-Commands
-| Input   |                               |
-|---------|-------------------------------|
-| read    | read sensor and print results |
-| help    | display help text              |
-| exit    | program exit                  |
-| reset   | reset chip                    |
-
+sudo ./runBMP280SPI.sh -bus 0 -chipselect 0   -     
+ 
 Will create the BMP280 device driver then Call the various temperature and pressure methods
-defined in the interface. 
+defined in the interface.
 
+
+| Command | options                    | Note                          |
+|---------|----------------------------|-------------------------------|
+| read    |                            | read sensor and print results |
+| help    |                            | display help text             |
+| exit    |                            | program exit                  |
+| reset   |                            | reset chip                    |
+| mode    | sleeping forced continuous |                               |
 
 The file BMP280.pdf documents a method of connecting an Adafruit BMP280 to a Pi.
 
