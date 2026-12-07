@@ -5,6 +5,7 @@ import com.pi4j.context.Context;
 import com.pi4j.drivers.sensor.environment.bmx280.Bmx280Driver;
 import com.pi4j.examples.utils.commandhandler.DeviceCommandHandler;
 import com.pi4j.examples.utils.commandhandler.IntegerParameter;
+import com.pi4j.examples.utils.commandhandler.StringParameter;
 import com.pi4j.io.i2c.I2C;
 
 import java.text.DecimalFormat;
@@ -46,6 +47,16 @@ public class BMP280I2cExample {
 
         commandHandler.action("reset", "Reset the sensor", device -> {
             device.reset();
+        });
+
+        commandHandler.parameterizedAction("mode", "operating Mode", new StringParameter("sleeping", "forced", "continuous"), (device, param) -> {
+            if (param.equals("sleeping")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.SLEEPING);
+            } else  if (param.equals("forced")) {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.FORCED);
+            }else {
+                device.setMeasurementMode(Bmx280Driver.MeasurementMode.CONTINUOUS);
+            }
         });
 
         commandHandler.action("read", "Read measurements (default)", device -> {
