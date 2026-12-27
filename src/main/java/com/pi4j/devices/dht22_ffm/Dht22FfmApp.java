@@ -36,11 +36,11 @@ public class Dht22FfmApp {
             .initialDirection(ParallelPort.Direction.OUTPUT)
             .initialValue(2)
             .shutdownValue(1)   // shutdown value should be exclusive of the initial value
-            .bcm((Integer) settings.get("pin"))            // output port used by DigitalOutputTestCase
+            .bcm((Integer) settings.get("gpio"))            // output port used by DigitalOutputTestCase
             .build())));
 
         commandHandler.configuration(
-            "pin",
+            "gpio",
             "Set the GPIO pin number",
             new IntegerParameter(2, 27),  // is there a util to provide this detail based on SBC
             DEFAULT_PIN_NUMBER);

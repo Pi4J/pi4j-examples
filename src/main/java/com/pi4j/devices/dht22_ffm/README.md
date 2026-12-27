@@ -27,7 +27,7 @@ Gnd  3. Ground
 
 sudo ./runDHT22FFM.sh   
 Args    
--pin   GPIO BCM number     Example defaults to BCM 21
+-gpio   GPIO BCM number     Example application defaults to BCM 21
 **-**  when starting this program, it will continue to run and the following commands are possible
 
 ## NOTE  These programs can operate waiting for user input. This form of operation requires you include the parameter -   .

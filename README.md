@@ -87,7 +87,7 @@ The following table the currently supported devices within this project:
 
 (1): This package uses code within this repo and Pi4J \
 (2): Requires 2.2.2-SNAPSHOT of Pi4j that supports i2c multibyte write/restart \
-(3): Uses the GPIOD provider.  
+(3): Uses the GPIOD provider
 (4): Uses the FFM provider
 
 
